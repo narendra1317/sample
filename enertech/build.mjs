@@ -4,6 +4,7 @@
  * No dependencies: run `node build.mjs` (Node 18+).
  *
  *  src/pages/**.html   page bodies, each starting with a <!--meta {...} --> JSON block
+ *  src/services.mjs    content for the service pages (services/<slug>.html)
  *  src/partials/*.html shared head / header / footer / CTA
  *  site/               output (deployable as-is; assets live in site/assets)
  *
@@ -17,6 +18,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { services } from './src/services.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC = join(ROOT, 'src');
@@ -84,31 +86,80 @@ const pages = walk(join(SRC, 'pages'));
 let count = 0;
 
 /* Preview build for the hosted review link: adds a banner, disconnects the
-   form, swaps the map embed for a link, and (for the entry page) strips the
-   document skeleton, which the host adds itself. */
+   form and swaps the map embed for a link. */
 function toPreview(html, rel) {
   html = html.replace('<a class="skip-link" href="#main">Skip to content</a>',
-    '<a class="skip-link" href="#main">Skip to content</a>\n  <div class="preview-banner"><strong>Design preview</strong> for internal review · not the live EnerTech Synergies website</div>');
+    '<a class="skip-link" href="#main">Skip to content</a>\n  <div class="preview-banner"><strong>Design preview</strong> for internal review, not the live EnerTech Synergies website</div>');
   html = html.replace('data-contact-form>', 'data-contact-form data-preview>');
   html = html.replace(/<iframe title="Map[^>]*><\/iframe>/,
-    '<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Hill+of+Rubislaw+Anderson+Drive+Aberdeen+AB15+6BL" target="_blank" rel="noopener"><strong>Hill of Rubislaw, Aberdeen</strong><span>Open in Google Maps →</span></a>');
+    '<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Hill+of+Rubislaw+Anderson+Drive+Aberdeen+AB15+6BL" target="_blank" rel="noopener"><strong>Hill of Rubislaw, Aberdeen</strong><span>Open in Google Maps</span></a>');
   if (rel === 'index.html') {
-    html = html
-      .replace(/<title>[^<]*<\/title>/, '<title>EnerTech Website Redesign</title>')
-      .replace(/^<!doctype html>\s*<html[^>]*>\s*<head>\s*/i, '')
-      .replace(/<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*/, '')
-      .replace(/<\/head>\s*<body[^>]*>/, '')
-      .replace(/<\/body>\s*<\/html>\s*$/, '');
+    html = html.replace(/<title>[^<]*<\/title>/, '<title>EnerTech Website Redesign</title>\n  <meta name="claude:search" content="Design preview of a redesigned multi-page website for EnerTech Synergies, an engineering consultancy. Browse services by project stage from concept to commissioning, sectors, projects, news and a contact page. White and navy layout with large photography and a scroll-driven drawing of a process module being built.">');
   }
   return html;
 }
-for (const file of pages) {
-  const raw = readFileSync(file, 'utf8');
+
+/* ---------- Service pages ---------- */
+const list = (items) => items.map((i) => `<li>${i}</li>`).join('');
+const lifecycle = services.filter((s) => s.group === 'lifecycle');
+
+function servicePage(s) {
+  const i = lifecycle.indexOf(s);
+  const prev = lifecycle[i - 1];
+  const next = lifecycle[i + 1];
+  const small = s.w >= 1600 && s.img !== 'hero-offshore' ? `${s.img}-800` : s.img === 'hero-offshore' ? 'hero-offshore-960' : null;
+  const srcset = small ? ` srcset="{{root}}assets/img/${small}.webp ${small.endsWith('960') ? 960 : 800}w, {{root}}assets/img/${s.img}.webp ${s.w}w" sizes="(max-width: 900px) 100vw, 50vw"` : '';
+  const stages = i < 0 ? '' : `
+<nav class="stage-nav" aria-label="Project stages">
+  <div class="container"><ol>${lifecycle.map((l, n) => `<li${n <= i ? ' class="is-done"' : ''}><a href="{{root}}services/${l.slug}.html"${l === s ? ' aria-current="page"' : ''}>${l.title}</a></li>`).join('')}</ol></div>
+</nav>`;
+  const step = (x, label) => x ? `<a href="{{root}}services/${x.slug}.html"><span>${label}</span><strong>${x.title}</strong></a>` : '<span></span>';
+  const onward = i < 0
+    ? `<div class="step-nav">${services.filter((x) => x.group === 'support' && x !== s).map((x) => step(x, 'Also supporting every stage')).join('')}<a href="{{root}}services/index.html"><span>Overview</span><strong>All services</strong></a></div>`
+    : `<div class="step-nav">${step(prev, 'Previous stage')}${next ? step(next, 'Next stage') : '<a href="{{root}}services/index.html"><span>Overview</span><strong>All services</strong></a>'}</div>`;
+  const meta = { title: s.title, description: s.description, nav: 'services' };
+  return `<!--meta ${JSON.stringify(meta)} -->
+<section class="page-hero page-hero--image${s.contain ? ' page-hero--drawing' : ''}">
+  <div class="page-hero__media"><img src="{{root}}assets/img/${s.img}.webp"${srcset} alt="${s.alt}" width="${s.w}" height="${s.h}" fetchpriority="high"${s.pos ? ` style="object-position:${s.pos}"` : ''}></div>
+  <div class="container">
+    <ol class="breadcrumb"><li><a href="{{root}}index.html">Home</a></li><li><a href="{{root}}services/index.html">Services</a></li><li aria-current="page">${s.title}</li></ol>
+    <h1>${s.title}</h1>
+    <p>${s.lead}</p>
+    <div class="btn-row"><a class="btn btn--light" href="{{root}}contact.html">Discuss your project</a></div>
+  </div>
+</section>
+${stages}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><h2>${s.heading}</h2></div></div>
+    <div class="scope-grid">${s.scope.map(([h, items]) => `<div><h3>${h}</h3><ul class="plain-list">${list(items)}</ul></div>`).join('')}</div>
+    ${s.note ? `<p class="note">${s.note}</p>` : ''}
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="container split split--top">
+    <div><h2>What you receive</h2><ul class="plain-list plain-list--large">${list(s.outputs)}</ul></div>
+    <div><h2>Where we have done it</h2><ul class="plain-list plain-list--large">${list(s.work)}</ul><p class="after-list"><a class="link-arrow" href="{{root}}projects.html">See our projects</a></p></div>
+  </div>
+</section>
+
+<section class="section--tight"><div class="container">${onward}</div></section>
+
+<!-- @include cta -->
+`;
+}
+
+const sources = [
+  ...pages.map((file) => ({ rel: relative(join(SRC, 'pages'), file).split(sep).join('/'), raw: readFileSync(file, 'utf8') })),
+  ...services.map((s) => ({ rel: `services/${s.slug}.html`, raw: servicePage(s) })),
+];
+
+for (const { rel, raw } of sources) {
   const m = raw.match(/^<!--meta\s*([\s\S]*?)-->\s*/);
-  if (!m) throw new Error(`Missing meta block: ${file}`);
+  if (!m) throw new Error(`Missing meta block: ${rel}`);
   const meta = JSON.parse(m[1]);
   const body = raw.slice(m[0].length);
-  const rel = relative(join(SRC, 'pages'), file).split(sep).join('/');
   const depth = rel.split('/').length - 1;
   const root = depth ? '../'.repeat(depth) : '';
   const urlPath = rel === 'index.html' ? '/' : `/${rel}`;
@@ -121,10 +172,11 @@ for (const file of pages) {
     nav: '',
     ...meta,
   };
+  vars.servicesActiveClass = vars.nav === 'services' ? ' is-active' : '';
   vars.sectorsActiveClass = vars.nav === 'sectors' ? ' is-active' : '';
   vars.aboutActiveClass = vars.nav === 'about' ? ' is-active' : '';
   vars.fullTitle = meta.title === 'Home'
-    ? 'EnerTech Synergies | Multidisciplinary Engineering Consultancy, Aberdeen'
+    ? 'EnerTech Synergies | Engineering, Procurement &amp; Construction, Aberdeen'
     : `${meta.title} | EnerTech Synergies`;
   if (PREVIEW && rel === '404.html') continue;
   vars.content = render(body, vars);
@@ -137,8 +189,8 @@ for (const file of pages) {
 }
 
 // sitemap.xml
-const urls = pages
-  .map((f) => relative(join(SRC, 'pages'), f).split(sep).join('/'))
+const urls = sources
+  .map((p) => p.rel)
   .filter((r) => r !== '404.html')
   .map((r) => `  <url><loc>${SITE_URL}${r === 'index.html' ? '/' : '/' + r}</loc></url>`)
   .join('\n');

@@ -35,36 +35,34 @@ the design direction, the content changes and the decisions we need from you.
 
 ---
 
-## 2. Design direction: "Engineered clarity"
+## 2. Design direction (second version)
 
-- **Palette from your logo.** Globe navy `#161a4e`, wordmark blue `#116d99`, plus the logo's
-  green→teal→blue gradient used sparingly as a signature line (nav underline, card hover,
-  section labels, footer bar). The logo stays on white, because its tagline doesn't read on dark backgrounds.
-- **Typography.** Inter Tight (headlines), Inter (body) and IBM Plex Mono for small technical
-  labels (section numbers, project title blocks). This gives a quiet engineering-drawing feel.
-- **Signature details.** A faint blueprint grid on dark sections, and project cards styled like
-  drawing title blocks (Client / Location / Discipline), using EnerTech's own lifting and
-  structural drawings as artwork.
-- **Accessibility.** AA contrast, keyboard-navigable menus, skip link, visible focus states, and
-  reduced-motion support.
-- **Performance.** No frameworks; about 13 KB of CSS and JS when compressed; WebP images (2.5 MB in total across the site);
-  lazy loading; explicit image sizes to avoid layout shift.
+- **EPC first.** The site is organised around the project lifecycle: Concept & FEED, Detailed design,
+  Procurement, Fabrication & construction, Completions & commissioning, Operations & decommissioning.
+- **One typeface.** Archivo everywhere, in three weights and a fixed set of sizes.
+- **Colour.** Navy for dark areas, blue for actions, green only for "live" parts of the drawing. All from the logo,
+  which stays on white because its tagline does not read on dark backgrounds.
+- **One main animation.** On the home page a process module goes from outline to live plant as the visitor
+  scrolls through the six stages. Everything else is quiet: photos wipe into view once, sector panels widen
+  on hover, and the services list changes its picture. Text is never hidden waiting for an animation.
+- **Reduced motion.** All animation is off for visitors whose device asks for that. Without JavaScript the
+  drawing shows the finished module.
 
 ---
 
 ## 3. Information architecture
 
-| Old site | New site |
+| Section | Pages |
 |---|---|
-| Home (sector blurbs repeated 3×) | **Home**: hero → stats → who we are → 6 sectors → lifecycle → 9 disciplines → projects → digital partners → testimonial → accreditations → news → CTA |
-| 6 sector pages (repeated CSR text on 3 of them) | **6 sector pages** + sectors overview, each with on-page nav, services, relevant projects and related sectors |
-| About, Values, Meet the Team, CSR, Careers | **About** (story, milestones, MD message, vision & mission, PASSION values, team, associations), **Sustainability & community**, **Careers** |
-| Projects Gallery (placeholder images, broken case studies) | **Projects** (filterable cards + scope register) |
-| — | **Capabilities** (9 disciplines, services, software, quality) |
-| News, Contact | **News** (featured + archive), **Contact** (validated form, map, details) |
+| **Services: project lifecycle** | Six pages, one per stage, each with scope, what the client receives and relevant work |
+| **Services: alongside every stage** | Project management & controls, Simulation & R&D, Laser scanning, Digital transformation, Workforce solutions, Engineering disciplines |
+| **Sectors** | Oil & gas, Energy transition, Infrastructure |
+| **Projects** | Filterable cards and a register of scopes |
+| **Company** | About, Sustainability & community, Careers, News |
+| **Contact** | Validated form, map, details |
 
-Old URLs (`oilgas.php`, `aboutus.php`, …) are **301-redirected** to the new pages in `.htaccess`
-so existing Google rankings and links are preserved.
+Old URLs (`oilgas.php`, `aboutus.php`, …) are **301-redirected** in `.htaccess`. Laser scanning, digital and
+workforce now live under `services/`.
 
 ---
 
@@ -75,8 +73,8 @@ so existing Google rankings and links are preserved.
 - Corrected typos and inconsistencies: "REnerTech", "ASKELOS" → Akselos, "Assest", "FABRICTORS",
   "Chartered ship", "Navis Manager" → Navisworks Manage, and "regional offices across the UK"
   (only Aberdeen is listed).
-- Updated "Green Sustainable Technologies" to **Energy Transition** and "Skilled Workforce Placements" to
-  **Workforce Solutions** (these are the terms buyers search for). The original names are kept as sub-labels.
+- Updated "Green Sustainable Technologies" to **Energy transition** and "Skilled Workforce Placements" to
+  **Workforce solutions** (these are the terms buyers search for).
 - Turned the long "Design & Engineering" bullet list into individual project cards and a scope register.
 - Added a milestones timeline built from your news posts.
 - Rewrote copy in plain British English with shorter sentences and active voice.
@@ -94,6 +92,17 @@ so existing Google rankings and links are preserved.
 ---
 
 ## 5. Decisions needed from EnerTech
+
+**New in this version**
+
+- **EPC wording.** "One contract, one team and one schedule" and "single point of responsibility" come from the
+  company profile. Please confirm the company is happy to publish them as a contractual offer.
+- **Combined experience.** The current website says 150+ years and the company profile says 100+. The site uses
+  "more than 100".
+- **New service pages.** The scope lists combine the current website and the company profile. Please have a
+  discipline lead check each one.
+
+**Still open**
 
 1. **LinkedIn URL.** Please confirm the company page (a placeholder is currently used).
 2. **Projects.** Can we name any clients, or add numbers (tonnage, schedule, duration)? Are there any

@@ -13,7 +13,8 @@ enertech/
 ├── build.mjs            # zero-dependency builder (Node 18+)
 ├── src/
 │   ├── partials/        # layout, header, footer, CTA band
-│   └── pages/           # page bodies, each with a <!--meta {...} --> JSON header
+│   ├── pages/           # page bodies, each with a <!--meta {...} --> JSON header
+│   └── services.mjs     # text for the lifecycle, project management and simulation pages
 └── site/                # ⇦ deploy this folder (generated HTML + static assets)
     ├── assets/css/styles.css
     ├── assets/js/main.js
@@ -27,6 +28,7 @@ enertech/
 ## Editing content
 
 1. Edit the page in `src/pages/` (or a shared partial in `src/partials/`).
+   The six lifecycle pages, project management and simulation are written in `src/services.mjs`.
 2. Run `node build.mjs`. This regenerates the HTML in `site/` and `sitemap.xml`.
 3. CSS and JS are edited directly in `site/assets/`.
 

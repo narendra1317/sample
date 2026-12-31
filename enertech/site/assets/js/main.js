@@ -5,14 +5,6 @@
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Header shadow on scroll */
-  const header = $('[data-header]');
-  if (header) {
-    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-  }
-
   /* Mobile navigation drawer */
   const nav = $('[data-nav]');
   const openBtn = $('[data-nav-open]');
@@ -57,44 +49,41 @@
     else if (nav && nav.classList.contains('is-open')) setNav(false);
   });
 
-  /* Reveal on scroll: only elements that start below the fold animate in;
-     everything in the first screen is visible immediately. */
-  const revealEls = $$('.reveal, .lifecycle__stage');
+  /* Photo wipe: pictures that start below the fold are uncovered once, when reached */
   if ('IntersectionObserver' in window && !reduceMotion) {
-    const io = new IntersectionObserver((entries) => {
+    const photos = $$('.media-frame img, .project-card__media img, .news-card__media img, .stage-list img');
+    const photoObserver = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
-        en.target.classList.remove('is-pending');
-        en.target.classList.add('is-visible');
-        io.unobserve(en.target);
+        $('img', en.target).classList.remove('is-waiting');
+        photoObserver.unobserve(en.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    revealEls.forEach((el) => {
-      if (el.getBoundingClientRect().top > window.innerHeight) el.classList.add('is-pending');
-      io.observe(el);
+    }, { threshold: 0.15 });
+    photos.forEach((img) => {
+      if (img.getBoundingClientRect().top < window.innerHeight) return;
+      img.classList.add('wipe', 'is-waiting');
+      photoObserver.observe(img.parentElement);   // the frame, because a clipped image never intersects
     });
-  } else {
-    revealEls.forEach((el) => el.classList.add('is-visible'));
   }
 
-  /* Count-up stats */
-  const counters = $$('[data-count]');
-  if (counters.length && 'IntersectionObserver' in window && !reduceMotion) {
-    const run = (el) => {
-      const target = parseFloat(el.dataset.count);
-      const dur = 1400; const start = performance.now();
-      const tick = (now) => {
-        const p = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * eased).toLocaleString('en-GB');
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    };
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { run(en.target); io.unobserve(en.target); } });
-    }, { threshold: 0.6 });
-    counters.forEach((el) => io.observe(el));
+  /* Lifecycle scene: the drawing follows whichever stage is being read */
+  const life = $('[data-lifecycle]');
+  if (life && 'IntersectionObserver' in window) {
+    life.dataset.now = '1';
+    const stageObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) life.dataset.now = en.target.dataset.stage; });
+    }, { rootMargin: '-55% 0px -45% 0px' });
+    $$('li[data-stage]', life).forEach((li) => stageObserver.observe(li));
+  }
+
+  /* Specialist services: the picture follows the pointer or keyboard focus */
+  const switcher = $('[data-switcher]');
+  if (switcher) {
+    const links = $$('a', switcher);
+    const pics = $$('.switcher__images img', switcher);
+    const show = (i) => [links, pics].forEach((set) => set.forEach((el, n) => el.classList.toggle('is-on', n === i)));
+    links.forEach((a, i) => { a.addEventListener('mouseenter', () => show(i)); a.addEventListener('focus', () => show(i)); });
+    show(0);
   }
 
   /* Sub-navigation active state */
@@ -103,9 +92,7 @@
     const map = new Map(subLinks.map((a) => [a.getAttribute('href').slice(1), a]));
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        subLinks.forEach((a) => a.classList.remove('is-active'));
-        const a = map.get(en.target.id); a && a.classList.add('is-active');
+        map.get(en.target.id).classList.toggle('is-active', en.isIntersecting);
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
     map.forEach((_, id) => { const s = document.getElementById(id); s && io.observe(s); });

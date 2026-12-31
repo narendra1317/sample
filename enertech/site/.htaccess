@@ -19,10 +19,10 @@ Options -Indexes
   RewriteRule ^contact\.php$                       - [L]
   RewriteRule ^oilgas\.php$                        /sectors/oil-and-gas.html [L,R=301]
   RewriteRule ^green-sustainable-technologies\.php$ /sectors/energy-transition.html [L,R=301]
-  RewriteRule ^digital-world\.php$                 /sectors/digital-transformation.html [L,R=301]
+  RewriteRule ^digital-world\.php$                 /services/digital-transformation.html [L,R=301]
   RewriteRule ^building-infrastructure\.php$       /sectors/infrastructure.html [L,R=301]
-  RewriteRule ^laser-scanning\.php$                /sectors/laser-scanning.html [L,R=301]
-  RewriteRule ^skilled-workers\.php$               /sectors/workforce-solutions.html [L,R=301]
+  RewriteRule ^laser-scanning\.php$                /services/laser-scanning.html [L,R=301]
+  RewriteRule ^skilled-workers\.php$               /services/workforce-solutions.html [L,R=301]
   RewriteRule ^case-studies(-details)?\.php$       /projects.html [L,R=301]
   RewriteRule ^news(-details)?\.php$               /news.html [L,R=301]
 </IfModule>
