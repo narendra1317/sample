@@ -95,15 +95,15 @@ export const services = [
   {
     slug: 'project-management', group: 'support',
     title: 'Project management &amp; controls', heading: 'One contract, one team, one schedule',
-    description: 'EPC project management, project management consultancy (PMC) and project controls in Primavera P6, under an ISO 9001:2015 certified quality system.',
+    description: 'EPC project management, project management consultancy (PMC) and project controls, under an ISO 9001:2015 certified quality system.',
     lead: 'We manage the full engineering, procurement and construction cycle as a single point of responsibility, or act as your project management consultant.',
     img: 'office-event', alt: 'Project presentation in the EnerTech office in Aberdeen', w: 800, h: 600,
     scope: [
       ['Delivery', ['Complete EPC management', 'Project management consultancy (PMC)', 'Construction oversight']],
-      ['Project controls', ['Primavera P6 planning', 'Cost control', 'Progress reporting', 'Risk management']],
+      ['Project controls', ['Planning and scheduling', 'Cost control', 'Progress reporting', 'Risk management']],
       ['Quality', ['ISO 9001:2015 certified management system', 'Design checking and approval', 'Third-party design verification', 'CDM support']],
     ],
-    outputs: ['P6 schedule', 'Cost and progress reports', 'Quality records'],
+    outputs: ['Project schedule', 'Cost and progress reports', 'Quality records'],
     work: ['Project management consultancy for six emergency response centres at oil terminals in India, in partnership with Falck Fire Consulting UK'],
   },
   {
